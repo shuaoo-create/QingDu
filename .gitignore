@@ -1,0 +1,11 @@
+.DS_Store
+/build/
+*.sqlite*
+*.db*
+*.bookmark
+/情绪报告/
+/Reports/
+*.xcuserstate
+*.zip
+.env*
+local.qingdu.daily.plist
