@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+<key>CFBundleExecutable</key><string>QingDu</string>
+<key>CFBundleIdentifier</key><string>local.qingdu.menubar</string>
+<key>CFBundleName</key><string>晴度</string>
+<key>CFBundleDisplayName</key><string>晴度</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+<key>CFBundleShortVersionString</key><string>1.1.1</string>
+<key>CFBundleVersion</key><string>4</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>报告目录</string>
+<key>CFBundleTypeRole</key><string>Editor</string>
+<key>LSHandlerRank</key><string>None</string>
+<key>LSItemContentTypes</key><array><string>public.folder</string></array>
+</dict></array>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSCameraUsageDescription</key><string>晴度需要用 Mac 内置相机检测人脸，在本机估计表情变化。离开 3 秒后关相机，操作电脑时再检测。不录音、不保存或上传影像。</string>
+</dict>
+</plist>

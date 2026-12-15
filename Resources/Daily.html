@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>晴度 · 24 小时情绪报告</title>
+<style>
+:root{--plot:166px;color-scheme:light;--ink:#133833;--sub:#536c69;--rule:#d6e3de;--mint:#d2f8df;--teal:#0c7669}
+*{box-sizing:border-box}
+body{background:#f1f5f2;margin:0;color:var(--ink);font:16px/1.58 DengXian,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1040px,100%);margin:auto;padding:26px 34px 44px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{font-size:14px;color:var(--sub);border-bottom:1px solid var(--rule);padding:0 0 16px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:bold;color:var(--ink);font-size:20px}
+.logo svg{width:30px;height:30px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,36px);letter-spacing:-.035em;line-height:1.3;margin:25px 0 6px}h2{font-size:19px}
+.sub,small,footer{font-size:14px;color:var(--sub)}.sub{margin:4px 0}
+#notice{font-size:15px;margin:16px 0 0;border-left:3px solid #48806b;padding-left:12px}
+.tiles{display:grid;grid-template-columns:1.15fr 1.15fr 1fr 1fr;gap:12px;margin:20px 0 16px}
+.tile,.box{background:white;border-radius:17px;border:1px solid var(--rule)}
+.tile{padding:18px 19px;min-width:0}.tile strong{display:block;font-size:clamp(24px,3.4vw,33px);line-height:1.3;letter-spacing:-.035em;margin:7px 0;word-break:keep-all}
+.tile:first-child{background:#143f38;color:white;border-color:transparent}.tile:first-child small{color:var(--mint)}
+.tile:nth-child(2){background:#e1f7eb}.tile span{font-weight:600;font-size:14px}
+.box{padding:22px 24px;margin-top:14px;break-inside:avoid}
+.metadata{font-size:13px;color:var(--sub)}
+.chart{margin-top:17px;padding-left:27px;position:relative}
+#plot{width:100%;height:var(--plot);display:block;overflow:visible}
+.ticks{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--sub)}
+.ylabels{position:absolute;top:-4px;left:0;height:calc(var(--plot) + 8px);font-size:12px;line-height:1;color:var(--sub);display:flex;flex-direction:column;justify-content:space-between}
+.muted{color:var(--sub)}.empty{text-align:center;background:#f4f8f5;border-radius:13px;padding:30px 14px;margin:15px 0}
+#hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;margin:14px 0 8px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0}
+.slot{position:relative;border-radius:4px;background:#edf2ef;height:24px;overflow:hidden}
+.slot i{position:absolute;bottom:0;left:0;width:100%;border-radius:3px}
+.slot:focus-visible,.slot.picked{outline:2px solid var(--ink);outline-offset:1px}
+#detail{font-size:14px;min-height:25px}
+.mix{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}.mix .box{min-width:0}
+#bands{display:flex;flex-direction:column;gap:15px;margin-top:18px}
+.band{display:grid;grid-template-columns:83px 1fr 60px;align-items:center;gap:9px;font-size:14px}.band small{text-align:right}.band b{font-weight:600}
+.track{background:#edf2ef;border-radius:6px;height:14px;overflow:hidden}.track div{height:100%;border-radius:5px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.note{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e3ece8;font-size:15px}
+.note b{font-weight:700}
+.copy{margin-top:14px;font-size:14px;color:var(--sub)}
+details{padding:17px 0 0}summary{cursor:pointer;font-weight:bold;color:#155d53}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
+td,th{text-align:right;padding:8px 6px;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+td{white-space:nowrap}tr.off{color:#6c7a76}
+footer{border-top:1px solid var(--rule);margin-top:21px;padding-top:16px}
+#demo{font-weight:bold;color:#a0452b}
+[hidden]{display:none!important}
+@media(max-width:770px){main{padding:18px 15px 32px}.tiles{grid-template-columns:1fr 1fr;gap:9px}.tile,.box{padding:15px}.mix{display:block}.ticks,.metadata{font-size:11px}.sub,small{font-size:13px}#hours{gap:2px}.tile strong{font-size:24px}.tile{padding:13px 11px}td,th{font-size:12px;padding:8px 2px}.band{grid-template-columns:73px 1fr 60px}.logo{font-size:18px}.logo svg{width:26px;height:26px}}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{padding:0}.tile,.box{padding:12px}.mix{display:grid}.tiles{grid-template-columns:repeat(4,1fr)}.tile strong{font-size:21px}:root{--plot:120px}summary{display:none}}
+</style>
+</head><body>
+<main>
+<header><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#94e6b3"/><path d="M8 13q2-4 5 0m6 0q2-4 5 0M10 19q6 6 12 0" stroke="#143e38" stroke-width="2" stroke-linecap="round" fill="none"/></svg>晴度</div><span id="kind"></span></header>
+<div id="demo" hidden>演示用模拟数据，请勿用作个人记录</div>
+<h1>24 小时情绪报告</h1>
+<div id="period" class="sub"></div><p id="notice"></p>
+<div class="tiles">
+<section class="tile"><span>平均显示分</span><strong id="mean"></strong><small id="median"></small></section>
+<section class="tile"><span>有效记录</span><strong id="coverage"></strong><small id="percent"></small></section>
+<section class="tile"><span>分数范围</span><strong id="range"></strong><small>最低分至最高分</small></section>
+<section class="tile"><span>本人自评</span><strong id="ratings"></strong><small id="ratingMean"></small></section>
+</div>
+<section class="box">
+<div class="row"><h2>一天里的变化</h2><span class="metadata">每分钟均值 · 虚线为 50 分</span></div>
+<p class="sub">空白处没有有效记录。下方色条的高度表示这一小时里有读数的时长。</p>
+<div id="emptiness" class="empty" hidden>这 24 小时没有可用读数，无法计算趋势。<br>打开晴度并开启自动检测，校准出分后开始记录。</div>
+<div class="chart" id="chart">
+<div class="ylabels"><span>100</span><span>50</span><span>0</span></div>
+<svg id="plot" role="img" aria-label="24 小时分数趋势，断开处没有读数" viewBox="0 0 960 166" preserveAspectRatio="none"></svg>
+<div class="ticks" id="ticks"></div>
+<div id="hours"></div>
+<div id="detail" aria-live="polite"></div>
+</div>
+</section>
+<div class="mix">
+<section class="box">
+<div class="row"><h2>各分数段占比</h2><span class="metadata">仅以有效秒数为分母</span></div>
+<div id="bands"></div></section>
+<section class="box">
+<h2>表情与自评</h2>
+<div class="note">纯表情估计均值 <b id="expression"></b></div>
+<div class="note">自评参与计分的时长 <b id="influence"></b></div>
+<div class="note">没有读数的时长 <b id="gap"></b></div>
+<p class="copy">菜单栏分数会短暂参考你的自评。表情估计以每次校准为基线，50 分表示接近该次自然表情。它无法确认真实心情，也不用于诊断。</p>
+</section></div>
+<details><summary>展开 24 个时段的明细</summary>
+<table><thead><tr><th>起始时间</th><th>有效时长</th><th>显示均值</th><th>表情均值</th></tr></thead><tbody id="rows"></tbody></table>
+</details>
+<footer><p>每个自然秒最多计入一次有效读数。暂停、离开、多人画面、校准和识别失败均不计分。每个时段含起点、不含终点。不同时间段的覆盖率可能差异很大。</p>
+<p id="made" class="sub"></p></footer>
+<noscript>请在允许本地脚本的浏览器中打开，以便展示报告数据。</noscript>
+</main>
+<script id="data" type="application/json">@@REPORT_DATA@@</script>
+<script>
+const d=JSON.parse(document.getElementById('data').textContent)
+const $=id=>document.getElementById(id),set=(id,val)=>$(id).textContent=val
+const colors=['#ff8582','#ffbf67','#a7c7ff','#67e1d4','#9ae55f']
+const labels=['0–24','25–39','40–60','61–75','76–100']
+const color=x=>colors[x<25?0:x<40?1:x<=60?2:x<=75?3:4]
+const pad=n=>String(n).padStart(2,'0')
+function stamp(s,full=true,seconds=false){
+ const x=new Date((s+9*3600)*1000)
+ return (full?x.getUTCFullYear()+'-'+pad(x.getUTCMonth()+1)+'-'+pad(x.getUTCDate())+' ':'')+pad(x.getUTCHours())+':'+pad(x.getUTCMinutes())+(seconds?':'+pad(x.getUTCSeconds()):'')
+}
+const dur=t=>[Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(pad).join(':')
+const avg=(x,n)=>n?(x/n).toFixed(1):'—'
+const pct=(x,n)=>!n?'—':x>0&&x*100/n<0.1?'< 0.1%':(x*100/n).toFixed(1)+'%'
+function rank(n){let total=0;for(let i=0;i<101;i++){total+=d.counts[i];if(total>n)return i}return 0}
+const n=d.covered
+set('kind',(d.archive?'每日归档':'即时查看')+'　·　东京时间')
+$('demo').hidden=!d.example
+set('period',stamp(d.start,true,!d.archive)+' 至 '+stamp(d.end,true,!d.archive))
+document.title='晴度 · '+stamp(d.end)+' 情绪报告'
+const partial=d.first>d.start
+let note=partial?'本机从 '+stamp(d.first,true,true)+' 开始留存分数。此前没有历史数据。':''
+note+=n?(n<3600?' 有效记录不足一小时，只能反映短暂片段。':' 仅统计有读数的时段，不能代表全天感受。'):' 没有有效读数的时段不会填入默认分。'
+set('notice',note.trim())
+set('mean',avg(d.total,n))
+set('median',n?'中位数 '+((rank(Math.floor((n-1)/2))+rank(Math.floor(n/2)))/2).toFixed(1):'暂无有效记录')
+set('coverage',dur(n));set('percent','占全天 '+pct(n,86400))
+set('range',n?rank(0)+' – '+rank(n-1):'—')
+set('ratings',d.ratedCount+' 次');set('ratingMean',d.ratedCount?'平均 '+avg(d.ratedSum,d.ratedCount)+' / 9':'本期没有自评')
+set('expression',avg(d.expression,n));set('influence',dur(d.influenced));set('gap',dur(86400-n))
+set('made','生成于 '+stamp(d.generated,true,true)+'（东京）　·　晴度 1.1.1　·　不含照片或视频')
+$('emptiness').hidden=!!n;$('chart').hidden=!n
+const svg=$('plot')
+let drawing='<path d="M0 2H960M0 164H960" stroke="#dce7e0"/><path d="M0 83H960" stroke="#94aca4" stroke-dasharray="5 5"/>'
+let line='',dots='',continuing=false
+d.minutes.forEach(([count,sum],i)=>{
+ if(!count){continuing=false;return}
+ const x=((i+0.5)*960/1440).toFixed(2), y=(164-162*sum/count/100).toFixed(2)
+ line+=(continuing?'L':'M')+x+' '+y
+ if(!continuing||!d.minutes[i+1]?.[0])dots+='<ellipse cx="'+x+'" cy="'+y+'" rx="3" ry="2.8" fill="#0c7669"/>'
+ continuing=true
+})
+svg.innerHTML=drawing+'<path d="'+line+'" fill="none" stroke="#0c7669" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+dots
+for(const k of [0,6,12,18,24]){const node=document.createElement('span');node.textContent=stamp(d.start+k*3600,false);$('ticks').append(node)}
+function select(i){
+ const a=d.hours[i],t=d.start+i*3600
+ set('detail',stamp(t,false)+'–'+stamp(t+3600,false)+'　'+(a[0]?'有效 '+dur(a[0])+'　平均 '+avg(a[1],a[0])+' 分':'未记录'))
+ Array.from($('hours').children).forEach((node,j)=>node.classList.toggle('picked',i===j))
+}
+d.hours.forEach((a,i)=>{
+ const t=d.start+i*3600,b=document.createElement('button')
+ b.className='slot';b.setAttribute('aria-label',stamp(t)+' 有效时长 '+dur(a[0]))
+ if(a[0])b.innerHTML='<i style="height:'+Math.max(8,100*a[0]/3600)+'%;background:'+color(Math.round(a[1]/a[0]))+'"></i>'
+ for(const k of ['mouseenter','click','focus'])b.addEventListener(k,()=>select(i))
+ $('hours').append(b)
+ const row=document.createElement('tr')
+ if(!a[0])row.className='off'
+ for(const x of [stamp(t).slice(5),dur(a[0]),avg(a[1],a[0]),avg(a[2],a[0])]){
+  const cell=document.createElement('td');cell.textContent=x;row.append(cell)
+ }
+ $('rows').append(row)
+})
+if(n)select(d.hours.reduce((p,a,i)=>a[0]>d.hours[p][0]?i:p,0))
+d.bands.forEach((v,i)=>{
+ const el=document.createElement('div');el.className='band';el.title=dur(v)
+ el.innerHTML='<b><i class="dot" style="background:'+colors[i]+'"></i>'+labels[i]+'</b><div class="track"><div style="background:'+colors[i]+';width:'+(n?100*v/n:0)+'%"></div></div><small>'+pct(v,n)+'</small>'
+ $('bands').append(el)
+})
+</script>
+</body></html>
